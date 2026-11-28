@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>LilacInstances</AssemblyName>
+    <RootNamespace>LilacInstances.App</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LilacInstances.Windows\LilacInstances.Windows.csproj" />
+    <!-- The app launches these helpers from its own folder, so build them alongside it. -->
+    <ProjectReference Include="..\LilacInstances.Setup\LilacInstances.Setup.csproj" />
+    <ProjectReference Include="..\LilacInstances.Cli\LilacInstances.Cli.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\third_party\termwrap\v0.6\**\*" LinkBase="native\termwrap\v0.6" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

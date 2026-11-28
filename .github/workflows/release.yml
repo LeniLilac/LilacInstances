@@ -1,0 +1,24 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test LilacInstances.slnx -c Release
+      - run: ./scripts/Publish.ps1
+        shell: pwsh
+      - run: gh release create "$env:GITHUB_REF_NAME" dist/LilacInstances-win-x64.zip --generate-notes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}

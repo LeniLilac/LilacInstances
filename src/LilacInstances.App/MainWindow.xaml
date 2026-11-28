@@ -1,0 +1,84 @@
+<Window x:Class="LilacInstances.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Lilac Instances" Width="900" Height="600" MinWidth="720" MinHeight="420"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <DockPanel Grid.Row="0" LastChildFill="True">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="RefreshButton" Content="Refresh" Click="Refresh_Click" />
+        <Button x:Name="DoctorButton" Content="Copy diagnostics" Click="Doctor_Click" ToolTip="Runs the health report and copies it for pasting into a chat or an agent" />
+        <Button x:Name="LogsButton" Content="Logs" Click="Logs_Click" Margin="0" />
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Text="Lilac Instances" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock Text="Separate Windows desktops on this PC, each with its own account, opened over local RDP." Foreground="{StaticResource Muted}" Margin="0,2,0,0" />
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Status -->
+    <Border Grid.Row="1" Margin="0,16,0,0" Padding="14" CornerRadius="8" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1">
+      <DockPanel>
+        <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="{StaticResource Muted}" VerticalAlignment="Top" Margin="0,5,10,0" />
+        <StackPanel>
+          <TextBlock x:Name="StatusTitle" Text="Checking…" FontWeight="SemiBold" FontSize="14" />
+          <TextBlock x:Name="StatusDetail" Text="" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+          <TextBlock x:Name="StatusProblems" Text="" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Foundation actions -->
+    <WrapPanel Grid.Row="2" Margin="0,12,0,12">
+      <Button x:Name="SetupButton" Style="{StaticResource Primary}" Content="Set up" Click="Setup_Click" ToolTip="Enables the loopback-only RDP listener and creates Instance 1" />
+      <Button x:Name="AddButton" Style="{StaticResource Primary}" Content="+ Add instance" Click="Add_Click" />
+      <Button x:Name="RepairButton" Content="Repair" Click="Repair_Click" ToolTip="Re-check and re-apply everything. Use after Windows updates or if an instance won't open." />
+      <Button x:Name="RemoveAllButton" Style="{StaticResource DangerButton}" Content="Remove all" Click="RemoveAll_Click" ToolTip="Deletes every instance account and restores the original Remote Desktop settings" />
+    </WrapPanel>
+
+    <!-- Instances -->
+    <Border Grid.Row="3" CornerRadius="8" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1">
+      <Grid>
+        <TextBlock x:Name="EmptyText" Text="No instances yet." Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="InstanceList" Margin="6">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Padding="10" Margin="0,0,0,1" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <ComboBox Width="120" Margin="0,0,8,0" VerticalAlignment="Center"
+                                ItemsSource="{Binding SizeOptions}" SelectedItem="{Binding SelectedSize, Mode=TwoWay}"
+                                ToolTip="Desktop size used next time this instance is opened" />
+                      <Button Style="{StaticResource Primary}" Content="Open" Click="Open_Click" Tag="{Binding Id}" />
+                      <Button Content="Sign out" Click="SignOut_Click" Tag="{Binding Id}" IsEnabled="{Binding IsSignedIn}" />
+                      <Button Style="{StaticResource DangerButton}" Content="Remove" Click="Remove_Click" Tag="{Binding Id}" Margin="0" />
+                    </StackPanel>
+                    <Ellipse Width="8" Height="8" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="4,0,12,0" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource Muted}" FontSize="12" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- Footer / busy -->
+    <TextBlock Grid.Row="4" x:Name="Footer" Margin="0,10,0,0" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"
+               Text="Sign in to Roblox (or anything else) separately inside each instance. Keep the viewport open while an app needs to draw." />
+  </Grid>
+</Window>

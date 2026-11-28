@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LilacInstances.Core/LilacInstances.Core.csproj" />
+    <Project Path="src/LilacInstances.Windows/LilacInstances.Windows.csproj" />
+    <Project Path="src/LilacInstances.Setup/LilacInstances.Setup.csproj" />
+    <Project Path="src/LilacInstances.Cli/LilacInstances.Cli.csproj" />
+    <Project Path="src/LilacInstances.App/LilacInstances.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LilacInstances.Tests/LilacInstances.Tests.csproj" />
+  </Folder>
+</Solution>

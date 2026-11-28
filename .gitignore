@@ -1,0 +1,11 @@
+bin/
+obj/
+artifacts/
+dist/
+TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+/.local/
