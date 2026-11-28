@@ -2,9 +2,11 @@ using System.ComponentModel;
 using System.IO;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using LilacInstances.Core;
 using LilacInstances.Windows;
@@ -20,6 +22,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => ApplyDarkTitleBar();
         Loaded += async (_, _) => await RefreshAsync();
         Activated += async (_, _) => { if (!busy && snapshot is not null) await RefreshAsync(probeHealth: false); };
     }
@@ -28,14 +31,14 @@ public partial class MainWindow : Window
     {
         try
         {
-            snapshot = await Task.Run(() => client.GetSnapshotAsync(probeHealth));
+            snapshot = PreviewSnapshot() ?? await Task.Run(() => client.GetSnapshotAsync(probeHealth));
             Render(snapshot);
         }
         catch (Exception error)
         {
             StatusTitle.Text = "Could not read status";
             StatusDetail.Text = error.Message;
-            StatusDot.Fill = Brush("Danger");
+            SetStatusIcon("", "Danger");
         }
     }
 
@@ -53,15 +56,16 @@ public partial class MainWindow : Window
             _ => status.State.ToString(),
         };
         StatusDetail.Text = $"{status.Detail}  ({status.StatusCode})";
-        StatusDot.Fill = status.State switch
+        switch (status.State)
         {
-            LocalSessionState.Ready => Brush("Ok"),
-            LocalSessionState.Absent => Brush("Muted"),
-            LocalSessionState.Installing or LocalSessionState.Removing or LocalSessionState.Degraded => Brush("Warn"),
-            _ => Brush("Danger"),
-        };
+            case LocalSessionState.Ready: SetStatusIcon("", "Ok"); break;
+            case LocalSessionState.Absent: SetStatusIcon("", "Neutral"); break;
+            case LocalSessionState.Installing or LocalSessionState.Removing: SetStatusIcon("", "Warn"); break;
+            case LocalSessionState.Degraded: SetStatusIcon("", "Warn"); break;
+            default: SetStatusIcon("", "Danger"); break;
+        }
         StatusProblems.Text = string.Join(Environment.NewLine, status.Problems.Select(problem => "• " + problem));
-        StatusProblems.Visibility = status.Problems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ProblemsPanel.Visibility = status.Problems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         bool setUp = status.State != LocalSessionState.Absent;
         bool working = busy || status.State is LocalSessionState.Installing or LocalSessionState.Removing;
@@ -71,10 +75,19 @@ public partial class MainWindow : Window
         AddButton.IsEnabled = !working && status.State == LocalSessionState.Ready && value.Profiles.Count < LocalSessionSetupVerbPolicy.MaxInstances;
         RepairButton.IsEnabled = !working && setUp;
         RemoveAllButton.IsEnabled = !working && setUp;
+        RepairButton.Visibility = RemoveAllButton.Visibility = setUp ? Visibility.Visible : Visibility.Collapsed;
         InstanceList.IsEnabled = !working;
+        BusyBar.Visibility = working ? Visibility.Visible : Visibility.Hidden;
 
         InstanceList.ItemsSource = value.Profiles.Select(entry => new InstanceRow(entry, status.CanOpenInteractiveSession)).ToArray();
-        EmptyText.Visibility = value.Profiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        bool empty = value.Profiles.Count == 0;
+        EmptyState.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        ListScroller.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        EmptyTitle.Text = setUp ? "No instances" : "Not set up yet";
+        EmptyHint.Text = setUp
+            ? "Add an instance to get a separate desktop with its own Windows account."
+            : $"Set up creates Instance 1. Add more any time, up to {LocalSessionSetupVerbPolicy.MaxInstances}.";
+        CountText.Text = empty ? string.Empty : $"{value.Profiles.Count} OF {LocalSessionSetupVerbPolicy.MaxInstances}";
     }
 
     private async Task RunAsync(string label, Func<Task<HelperResult>> action)
@@ -192,6 +205,62 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
     }
 
+    // Debug builds only: LILAC_UI_PREVIEW=1 renders fake instances so the layout can be checked without setting up.
+    private static InstanceManagerSnapshot? PreviewSnapshot()
+    {
+#if DEBUG
+        if (Environment.GetEnvironmentVariable("LILAC_UI_PREVIEW") != "1") return null;
+        InstanceSessionConnectionState[] states = [InstanceSessionConnectionState.Active, InstanceSessionConnectionState.Disconnected, InstanceSessionConnectionState.SignedOut];
+        return new InstanceManagerSnapshot(
+            new LocalSessionStatus
+            {
+                State = LocalSessionState.Ready,
+                StatusCode = "ready",
+                Detail = "Ready. Instances open on this PC only.",
+                CompatibilityPassed = true,
+                LoopbackIsolationPassed = true,
+            },
+            states.Select((state, index) => new InstanceProfileStatus(
+                LocalInstanceProfileProvisionerPreview(index + 1),
+                new InstanceSessionObservation(state, state == InstanceSessionConnectionState.SignedOut ? null : index + 2),
+                index == 1 ? new InstanceDisplaySize(1600, 900) : InstanceDisplaySize.Default)).ToArray());
+
+        static LocalInstanceProfile LocalInstanceProfileProvisionerPreview(int slot) => new()
+        {
+            Id = $"instance-{slot}",
+            DisplayName = $"Instance {slot}",
+            AccountName = $"LilacInstance{slot}",
+            Slot = slot,
+            LoopbackAddress = $"127.0.0.{slot + 1}",
+        };
+#else
+        return null;
+#endif
+    }
+
+    private void SetStatusIcon(string glyph, string tone)
+    {
+        StatusIcon.Text = glyph;
+        StatusIcon.Foreground = Brush(tone);
+        StatusHalo.Background = Brush(tone + "Soft");
+    }
+
+    private void ApplyDarkTitleBar()
+    {
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        // DWMWA_USE_IMMERSIVE_DARK_MODE, then caption / text / border colours (COLORREF 0x00BBGGRR).
+        SetAttribute(hwnd, 20, 1);
+        SetAttribute(hwnd, 35, 0x00181114);
+        SetAttribute(hwnd, 36, 0x00F4EAEE);
+        SetAttribute(hwnd, 34, 0x0039292F);
+
+        static void SetAttribute(IntPtr hwnd, int attribute, int value) =>
+            _ = DwmSetWindowAttribute(hwnd, attribute, ref value, sizeof(int));
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
     private static Brush Brush(string key) => (Brush)Application.Current.Resources[key];
 
     private sealed class InstanceRow : INotifyPropertyChanged
@@ -213,7 +282,9 @@ public partial class MainWindow : Window
 
         public string Id => entry.Profile.Id;
         public string Title => entry.Profile.DisplayName;
-        public string Subtitle => $"{entry.Profile.AccountName} · {entry.Profile.LoopbackAddress} · {SessionText}";
+        public int Slot => entry.Profile.Slot;
+        public string AccountName => entry.Profile.AccountName;
+        public string Address => entry.Profile.LoopbackAddress;
         public bool CanOpen { get; }
         public bool IsSignedIn => entry.Session.State is InstanceSessionConnectionState.Active or InstanceSessionConnectionState.Disconnected;
         public IReadOnlyList<InstanceDisplaySize> SizeOptions { get; }
@@ -222,7 +293,14 @@ public partial class MainWindow : Window
         {
             InstanceSessionConnectionState.Active => Brush("Ok"),
             InstanceSessionConnectionState.Disconnected => Brush("Warn"),
-            _ => Brush("Muted"),
+            _ => Brush("Neutral"),
+        };
+
+        public Brush StateSoftBrush => entry.Session.State switch
+        {
+            InstanceSessionConnectionState.Active => Brush("OkSoft"),
+            InstanceSessionConnectionState.Disconnected => Brush("WarnSoft"),
+            _ => Brush("NeutralSoft"),
         };
 
         public InstanceDisplaySize SelectedSize
@@ -237,12 +315,12 @@ public partial class MainWindow : Window
             }
         }
 
-        private string SessionText => entry.Session.State switch
+        public string StateText => entry.Session.State switch
         {
-            InstanceSessionConnectionState.Active => "connected",
-            InstanceSessionConnectionState.Disconnected => "running, viewport closed",
-            InstanceSessionConnectionState.SignedOut => "signed out",
-            _ => "unknown",
+            InstanceSessionConnectionState.Active => "Connected",
+            InstanceSessionConnectionState.Disconnected => "Running in background",
+            InstanceSessionConnectionState.SignedOut => "Signed out",
+            _ => "Unknown",
         };
 
         private void OnPropertyChanged([CallerMemberName] string? name = null) =>

@@ -1,84 +1,182 @@
 <Window x:Class="LilacInstances.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Lilac Instances" Width="900" Height="600" MinWidth="720" MinHeight="420"
-        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen">
-  <Grid Margin="20">
+        Title="Lilac Instances" Width="960" Height="640" MinWidth="760" MinHeight="460"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Grid>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <!-- Header -->
-    <DockPanel Grid.Row="0" LastChildFill="True">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-        <Button x:Name="RefreshButton" Content="Refresh" Click="Refresh_Click" />
-        <Button x:Name="DoctorButton" Content="Copy diagnostics" Click="Doctor_Click" ToolTip="Runs the health report and copies it for pasting into a chat or an agent" />
-        <Button x:Name="LogsButton" Content="Logs" Click="Logs_Click" Margin="0" />
-      </StackPanel>
-      <StackPanel>
-        <TextBlock Text="Lilac Instances" FontSize="22" FontWeight="SemiBold" />
-        <TextBlock Text="Separate Windows desktops on this PC, each with its own account, opened over local RDP." Foreground="{StaticResource Muted}" Margin="0,2,0,0" />
-      </StackPanel>
-    </DockPanel>
+    <!-- Top progress while the setup helper runs -->
+    <ProgressBar x:Name="BusyBar" Grid.Row="0" IsIndeterminate="True" Visibility="Hidden" VerticalAlignment="Top" />
 
-    <!-- Status -->
-    <Border Grid.Row="1" Margin="0,16,0,0" Padding="14" CornerRadius="8" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1">
-      <DockPanel>
-        <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="{StaticResource Muted}" VerticalAlignment="Top" Margin="0,5,10,0" />
-        <StackPanel>
-          <TextBlock x:Name="StatusTitle" Text="Checking…" FontWeight="SemiBold" FontSize="14" />
-          <TextBlock x:Name="StatusDetail" Text="" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
-          <TextBlock x:Name="StatusProblems" Text="" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
+    <Grid Grid.Row="1" Margin="28,22,28,0">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <!-- Header -->
+      <DockPanel Grid.Row="0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Style="{StaticResource Ghost}" Click="Refresh_Click" ToolTip="Re-read status and session states">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE72C;" /><TextBlock Style="{StaticResource BtnText}" Text="Refresh" /></StackPanel>
+          </Button>
+          <Button x:Name="DoctorButton" Style="{StaticResource Ghost}" Click="Doctor_Click" ToolTip="Runs the full health report and copies it, ready to paste into a chat or give to an agent">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE8C8;" /><TextBlock Style="{StaticResource BtnText}" Text="Copy diagnostics" /></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Ghost}" Click="Logs_Click" ToolTip="Open the setup log folder">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE8B7;" /><TextBlock Style="{StaticResource BtnText}" Text="Logs" /></StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <Border Width="40" Height="40" CornerRadius="10" VerticalAlignment="Center">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#C9A6FA" Offset="0" />
+                <GradientStop Color="#8E63E0" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="19" Foreground="#1A1222" HorizontalAlignment="Center" />
+          </Border>
+          <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="Lilac Instances" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="Separate Windows desktops on this PC, each with its own account." Foreground="{StaticResource Muted}" Margin="0,1,0,0" />
+          </StackPanel>
         </StackPanel>
       </DockPanel>
-    </Border>
 
-    <!-- Foundation actions -->
-    <WrapPanel Grid.Row="2" Margin="0,12,0,12">
-      <Button x:Name="SetupButton" Style="{StaticResource Primary}" Content="Set up" Click="Setup_Click" ToolTip="Enables the loopback-only RDP listener and creates Instance 1" />
-      <Button x:Name="AddButton" Style="{StaticResource Primary}" Content="+ Add instance" Click="Add_Click" />
-      <Button x:Name="RepairButton" Content="Repair" Click="Repair_Click" ToolTip="Re-check and re-apply everything. Use after Windows updates or if an instance won't open." />
-      <Button x:Name="RemoveAllButton" Style="{StaticResource DangerButton}" Content="Remove all" Click="RemoveAll_Click" ToolTip="Deletes every instance account and restores the original Remote Desktop settings" />
-    </WrapPanel>
+      <!-- Status card -->
+      <Border Grid.Row="1" Margin="0,22,0,0" CornerRadius="12" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1">
+        <Grid Margin="18,16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Border x:Name="StatusHalo" Width="34" Height="34" CornerRadius="17" Background="{StaticResource NeutralSoft}" VerticalAlignment="Center">
+            <TextBlock x:Name="StatusIcon" Style="{StaticResource Icon}" Text="&#xE9CE;" FontSize="15" Foreground="{StaticResource Neutral}" HorizontalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
+            <TextBlock x:Name="StatusTitle" Text="Checking…" FontWeight="SemiBold" FontSize="15" />
+            <TextBlock x:Name="StatusDetail" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="RepairButton" Style="{StaticResource Ghost}" Click="Repair_Click" Margin="0,0,4,0"
+                    ToolTip="Re-check and re-apply everything. Use after a Windows update or when an instance won't open.">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE90F;" /><TextBlock Style="{StaticResource BtnText}" Text="Repair" /></StackPanel>
+            </Button>
+            <Button x:Name="RemoveAllButton" Style="{StaticResource GhostDanger}" Click="RemoveAll_Click" Margin="0,0,10,0"
+                    ToolTip="Delete every instance account and restore the original Remote Desktop settings">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE74D;" /><TextBlock Style="{StaticResource BtnText}" Text="Remove all" /></StackPanel>
+            </Button>
+            <Button x:Name="SetupButton" Style="{StaticResource Primary}" Click="Setup_Click" Padding="16,0"
+                    ToolTip="Turn on the local-only Remote Desktop listener and create Instance 1">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE768;" /><TextBlock Style="{StaticResource BtnText}" Text="Set up" /></StackPanel>
+            </Button>
+            <Button x:Name="AddButton" Style="{StaticResource Primary}" Click="Add_Click" Padding="16,0">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE710;" /><TextBlock Style="{StaticResource BtnText}" Text="Add instance" /></StackPanel>
+            </Button>
+          </StackPanel>
+          <Border x:Name="ProblemsPanel" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="14,12,0,0" Padding="12,9" CornerRadius="8"
+                  Background="{StaticResource DangerSoft}" Visibility="Collapsed">
+            <TextBlock x:Name="StatusProblems" Foreground="{StaticResource Danger}" TextWrapping="Wrap" FontSize="12.5" />
+          </Border>
+        </Grid>
+      </Border>
 
-    <!-- Instances -->
-    <Border Grid.Row="3" CornerRadius="8" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1">
-      <Grid>
-        <TextBlock x:Name="EmptyText" Text="No instances yet." Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <ItemsControl x:Name="InstanceList" Margin="6">
+      <!-- Section label -->
+      <DockPanel Grid.Row="2" Margin="2,26,2,10">
+        <TextBlock x:Name="CountText" DockPanel.Dock="Right" Style="{StaticResource SectionLabel}" />
+        <TextBlock Text="INSTANCES" Style="{StaticResource SectionLabel}" />
+      </DockPanel>
+
+      <!-- Instance list / empty state -->
+      <Grid Grid.Row="3">
+        <Border x:Name="EmptyState" CornerRadius="12" BorderBrush="{StaticResource Border}" BorderThickness="1" Background="{StaticResource Surface}" Margin="0,0,0,8">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="34" Foreground="{StaticResource Faint}" HorizontalAlignment="Center" />
+            <TextBlock x:Name="EmptyTitle" Text="No instances yet" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,0" />
+            <TextBlock x:Name="EmptyHint" Text="Set up creates Instance 1. Add more any time, up to 16." Foreground="{StaticResource Muted}"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="380" Margin="0,4,0,0" />
+          </StackPanel>
+        </Border>
+        <ScrollViewer x:Name="ListScroller" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0" Padding="0,0,10,0">
+          <ItemsControl x:Name="InstanceList">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Padding="10" Margin="0,0,0,1" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
-                  <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                      <ComboBox Width="120" Margin="0,0,8,0" VerticalAlignment="Center"
-                                ItemsSource="{Binding SizeOptions}" SelectedItem="{Binding SelectedSize, Mode=TwoWay}"
-                                ToolTip="Desktop size used next time this instance is opened" />
-                      <Button Style="{StaticResource Primary}" Content="Open" Click="Open_Click" Tag="{Binding Id}" />
-                      <Button Content="Sign out" Click="SignOut_Click" Tag="{Binding Id}" IsEnabled="{Binding IsSignedIn}" />
-                      <Button Style="{StaticResource DangerButton}" Content="Remove" Click="Remove_Click" Tag="{Binding Id}" Margin="0" />
+                <Border x:Name="Card" CornerRadius="12" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1" Margin="0,0,0,8" Padding="16,13">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38" CornerRadius="9" Background="{StaticResource AccentSoft}" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Slot}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+                        <Border CornerRadius="9" Padding="8,2,9,2" Margin="10,0,0,0" Background="{Binding StateSoftBrush}" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StateText}" Foreground="{Binding StateBrush}" FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" />
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Margin="0,4,0,0" Foreground="{StaticResource Faint}" FontSize="12">
+                        <Run Text="{Binding AccountName, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
+                        <Run Text="  ·  " />
+                        <Run Text="{Binding Address, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
+                      </TextBlock>
                     </StackPanel>
-                    <Ellipse Width="8" Height="8" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="4,0,12,0" />
-                    <StackPanel VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                      <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource Muted}" FontSize="12" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                      <ComboBox Width="132" Margin="0,0,10,0" ItemsSource="{Binding SizeOptions}" SelectedItem="{Binding SelectedSize, Mode=TwoWay}"
+                                ToolTip="Desktop size used the next time this instance opens" />
+                      <Button Style="{StaticResource IconButton}" Click="SignOut_Click" Tag="{Binding Id}" IsEnabled="{Binding IsSignedIn}"
+                              ToolTip="Sign this instance out (closes everything running inside it)">
+                        <TextBlock Style="{StaticResource BtnIcon}" Text="&#xF3B1;" />
+                      </Button>
+                      <Button Style="{StaticResource IconButton}" Click="Remove_Click" Tag="{Binding Id}" Margin="2,0,10,0" Foreground="{StaticResource Danger}"
+                              ToolTip="Delete this instance's account and everything saved in it">
+                        <TextBlock Style="{StaticResource BtnIcon}" Text="&#xE74D;" />
+                      </Button>
+                      <Button Style="{StaticResource Primary}" Click="Open_Click" Tag="{Binding Id}" IsEnabled="{Binding CanOpen}" Padding="16,0">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource BtnIcon}" Text="&#xE8A7;" /><TextBlock Style="{StaticResource BtnText}" Text="Open" /></StackPanel>
+                      </Button>
                     </StackPanel>
-                  </DockPanel>
+                  </Grid>
                 </Border>
+                <DataTemplate.Triggers>
+                  <Trigger SourceName="Card" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource BorderStrong}" />
+                  </Trigger>
+                </DataTemplate.Triggers>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
       </Grid>
-    </Border>
+    </Grid>
 
-    <!-- Footer / busy -->
-    <TextBlock Grid.Row="4" x:Name="Footer" Margin="0,10,0,0" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"
-               Text="Sign in to Roblox (or anything else) separately inside each instance. Keep the viewport open while an app needs to draw." />
+    <!-- Footer -->
+    <Border Grid.Row="2" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="28,10">
+      <DockPanel>
+        <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" FontSize="12" Foreground="{StaticResource Faint}" Margin="0,0,8,0" />
+        <TextBlock x:Name="Footer" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                   Text="Each instance is its own Windows account: sign in to apps separately inside it. Keep its window open while something needs to draw." />
+      </DockPanel>
+    </Border>
   </Grid>
 </Window>

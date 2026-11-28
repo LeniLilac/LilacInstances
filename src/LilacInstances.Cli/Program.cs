@@ -182,7 +182,8 @@ internal static class Program
         [
             $"LilacInstances {report.AppVersion} on {report.Machine} ({report.OsVersion}, elevated={report.Elevated})",
             string.Empty,
-            FormatSnapshot(new InstanceManagerSnapshot(report.Status, [])).TrimEnd(),
+            $"Status: {report.Status.State} ({report.Status.StatusCode}): {report.Status.Detail}",
+            .. report.Status.Problems.Select(problem => $"  problem: {problem}"),
             string.Empty,
         ];
         foreach (DoctorCheck check in report.Checks)

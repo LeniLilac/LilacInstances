@@ -24,7 +24,7 @@ Per instance:
 
 - Local account `LilacInstanceN`, standard user, member of Remote Desktop Users, random 48-character password that never expires
 - Credential Manager (owner's vault): `LilacInstances/InstanceSecret/instance-N` (generic) and `TERMSRV/127.0.0.(N+1)` (what mstsc uses)
-- HKCU policy written into the instance's own hive (`InstanceProfilePolicy`): notifications off, consumer content off, black desktop, hidden icons, no OOBE privacy page, no Edge first run
+- HKCU policy written into the instance's own hive (`InstanceProfilePolicy`): notifications off, consumer content off, no OOBE privacy page, no Edge first run
 
 ## TermWrap
 
