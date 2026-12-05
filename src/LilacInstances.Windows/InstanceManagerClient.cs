@@ -163,6 +163,11 @@ public sealed class InstanceManagerClient(LocalSessionPaths paths)
             "redirectwebauthn:i:0",
             "devicestoredirect:s:",
             "drivestoredirect:s:",
+            // Audio plays through the RDP window with RDP's own defaults. Tested on Windows 11 26300:
+            // - audiomode:i:1 (straight to this PC's device) stalls that device for every session until
+            //   Windows Audio restarts.
+            // - audioqualitymode:i:2 plus a fixed LAN profile made audio captured inside the instance
+            //   (Discord streaming) lag behind the video.
             "audiomode:i:0",
             "autoreconnection enabled:i:1",
         ]) + Environment.NewLine;

@@ -109,6 +109,8 @@ public sealed class InstanceContractTests
         Assert.Contains("desktopheight:i:768", rdp);
         Assert.Contains("redirectclipboard:i:0", rdp);
         Assert.Contains("drivestoredirect:s:", rdp);
+        Assert.Contains("audiomode:i:0", rdp);
+        Assert.DoesNotContain("audioqualitymode", rdp);
         Assert.DoesNotContain("password", rdp, StringComparison.OrdinalIgnoreCase);
     }
 

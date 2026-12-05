@@ -39,3 +39,12 @@ A previous run stopped partway. Run **Repair** or **Remove all** again; both con
 ## Start over
 
 **Remove all**, then **Set up**. Removing deletes the instance accounts and everything saved inside them.
+
+## Instance audio is delayed, or all audio on the PC went silent
+
+Instance audio plays through the RDP window (`audiomode:i:0`) with RDP's default quality and network detection. Apps inside the instance, such as Discord streaming a video, capture it in sync. What you hear locally through the RDP window has a short delay; that is RDP's own buffering.
+
+Tested settings to avoid:
+
+- `audiomode:i:1` ("play on the remote computer"). It plays with no delay at first, but a second session rendering to the same device stalls that device: every app, including the main desktop, goes silent while still "playing". If that happens, run `Restart-Service Audiosrv -Force` as admin, then reload the app that was playing.
+- `audioqualitymode:i:2` with `connection type:i:6` and `networkautodetect:i:0`. Audio captured inside the instance (a Discord stream) lags behind the video.
