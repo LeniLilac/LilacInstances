@@ -1,0 +1,85 @@
+<!-- Paper: warm off-white, white cards on soft shadows, ink-black primary actions. Same keys as Dark.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Bg" Color="#F4F4F2" />
+  <RadialGradientBrush x:Key="GlowA" Center="0.1,-0.08" GradientOrigin="0.1,-0.08" RadiusX="0.6" RadiusY="0.65">
+    <GradientStop Color="#339C7CFF" Offset="0" />
+    <GradientStop Color="#0F9C7CFF" Offset="0.55" />
+    <GradientStop Color="#009C7CFF" Offset="1" />
+  </RadialGradientBrush>
+  <RadialGradientBrush x:Key="GlowB" Center="0.98,-0.04" GradientOrigin="0.98,-0.04" RadiusX="0.42" RadiusY="0.5">
+    <GradientStop Color="#26FFB08A" Offset="0" />
+    <GradientStop Color="#00FFB08A" Offset="1" />
+  </RadialGradientBrush>
+
+  <SolidColorBrush x:Key="Text" Color="#17171A" />
+  <SolidColorBrush x:Key="Muted" Color="#5E5E68" />
+  <SolidColorBrush x:Key="Faint" Color="#94949E" />
+  <SolidColorBrush x:Key="Divider" Color="#0F000000" />
+
+  <!-- Surfaces -->
+  <SolidColorBrush x:Key="CardFill" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="CardEdge" Color="#12000000" />
+  <SolidColorBrush x:Key="CardEdgeHover" Color="#24000000" />
+  <SolidColorBrush x:Key="HeroFill" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PopupFill" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PopupEdge" Color="#17000000" />
+  <SolidColorBrush x:Key="ChipFill" Color="#08000000" />
+  <SolidColorBrush x:Key="ChipEdge" Color="#0F000000" />
+  <SolidColorBrush x:Key="RowHover" Color="#0A000000" />
+  <SolidColorBrush x:Key="Scrim" Color="#5C121216" />
+  <SolidColorBrush x:Key="DashStroke" Color="#2B000000" />
+  <SolidColorBrush x:Key="DashStrokeHover" Color="#57000000" />
+  <SolidColorBrush x:Key="Veil" Color="#BFF4F4F2" />
+  <SolidColorBrush x:Key="VeilIcon" Color="#D917171A" />
+  <SolidColorBrush x:Key="VeilRing" Color="#14000000" />
+
+  <!-- Controls -->
+  <SolidColorBrush x:Key="ControlFill" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="ControlEdge" Color="#1C000000" />
+  <SolidColorBrush x:Key="Wash" Color="#000000" />
+  <LinearGradientBrush x:Key="PrimaryFill" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#2A2A30" Offset="0" />
+    <GradientStop Color="#141417" Offset="1" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PrimaryEdge" Color="#0B0B0D" />
+  <SolidColorBrush x:Key="PrimaryWash" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="TonalFill" Color="#0B000000" />
+  <SolidColorBrush x:Key="TonalEdge" Color="#08000000" />
+  <SolidColorBrush x:Key="DangerFill" Color="#E5484D" />
+  <SolidColorBrush x:Key="DangerText" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="ScrollThumb" Color="#29000000" />
+  <SolidColorBrush x:Key="ScrollThumbHover" Color="#45000000" />
+  <SolidColorBrush x:Key="CaptionHover" Color="#0F000000" />
+  <SolidColorBrush x:Key="CaptionPressed" Color="#08000000" />
+  <SolidColorBrush x:Key="TooltipFill" Color="#1C1C20" />
+  <SolidColorBrush x:Key="TooltipEdge" Color="#1C1C20" />
+  <SolidColorBrush x:Key="TooltipText" Color="#F4F4F5" />
+  <SolidColorBrush x:Key="ToastFill" Color="#1C1C20" />
+  <SolidColorBrush x:Key="ToastEdge" Color="#1C1C20" />
+  <SolidColorBrush x:Key="ToastText" Color="#F4F4F5" />
+  <SolidColorBrush x:Key="ToastMuted" Color="#A1A1AB" />
+
+  <!-- Brand and tones -->
+  <SolidColorBrush x:Key="Accent" Color="#7650E8" />
+  <SolidColorBrush x:Key="AccentSoft" Color="#147650E8" />
+  <SolidColorBrush x:Key="AccentEdge" Color="#2E7650E8" />
+  <SolidColorBrush x:Key="Ok" Color="#18975B" />
+  <SolidColorBrush x:Key="OkSoft" Color="#1418975B" />
+  <SolidColorBrush x:Key="OkEdge" Color="#2E18975B" />
+  <SolidColorBrush x:Key="Warn" Color="#B36B00" />
+  <SolidColorBrush x:Key="WarnSoft" Color="#1AE09A1F" />
+  <SolidColorBrush x:Key="WarnEdge" Color="#40D08A10" />
+  <SolidColorBrush x:Key="Danger" Color="#D2343B" />
+  <SolidColorBrush x:Key="DangerSoft" Color="#12D2343B" />
+  <SolidColorBrush x:Key="DangerEdge" Color="#30D2343B" />
+  <SolidColorBrush x:Key="Neutral" Color="#7E7E88" />
+  <SolidColorBrush x:Key="NeutralSoft" Color="#127E7E88" />
+  <SolidColorBrush x:Key="NeutralEdge" Color="#267E7E88" />
+
+  <!-- Shadows (separate instances per element) -->
+  <DropShadowEffect x:Key="CardShadow" x:Shared="False" Color="#1A1A40" BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.09" />
+  <DropShadowEffect x:Key="PopupShadow" x:Shared="False" Color="#1A1A40" BlurRadius="26" ShadowDepth="8" Direction="270" Opacity="0.16" />
+  <DropShadowEffect x:Key="DialogShadow" x:Shared="False" Color="#1A1A40" BlurRadius="48" ShadowDepth="16" Direction="270" Opacity="0.22" />
+</ResourceDictionary>

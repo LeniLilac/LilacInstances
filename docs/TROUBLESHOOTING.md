@@ -6,7 +6,7 @@ First run this and read the `FAIL` lines:
 .\lilac-instances.exe doctor
 ```
 
-Or click **Copy diagnostics** in the app and paste the result to whoever is helping.
+Or open the status menu at the top right of the app (the pill that says Ready, Needs attention, …), click **Copy diagnostics** and paste the result to whoever is helping.
 
 ## Setup says another RDP configuration owns this machine
 

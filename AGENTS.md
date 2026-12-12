@@ -67,6 +67,7 @@ dotnet test LilacInstances.slnx
 - The setup helper's command line is an allowlist in `LocalSessionSetupVerbPolicy`. New elevated actions need a verb there, a case in `src/LilacInstances.Setup/Program.cs`, a method on `InstanceManagerClient`, and a CLI command.
 - Every Windows change made during setup must be captured in the journal *before* it happens (see `LocalSessionProvisioner.InstallOrRepairAsync`) and undone in `RemoveInternalAsync`, then checked in `LocalSessionCleanupVerifier`.
 - Log through `SetupLog` in the helper. Never log passwords.
+- App UI: colours live in `Themes/Dark.xaml` and `Themes/Light.xaml` (same keys, picked from Windows' app mode) and are used through `DynamicResource`; control styles are in `Themes/Controls.xaml`. Debug builds render fake state with `LILAC_UI_PREVIEW=1|absent|failed|degraded|many` (actions only pretend to run) and force a palette with `LILAC_UI_THEME=light|dark`.
 - Tests can't exercise the real provisioning path (it needs admin and changes the machine). Keep logic testable as static/internal functions and cover those; `InternalsVisibleTo` is set for `LilacInstances.Tests`.
 - A real end-to-end check means running `setup`, `open`, `add`, `remove-all` on a disposable Windows VM or a PC the owner agrees to change.
 

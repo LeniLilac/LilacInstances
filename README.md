@@ -16,11 +16,13 @@ Made for personal use with friends. No warranty, use at your own risk.
 1. Download the zip from Releases (or build it, below), unzip anywhere, run `LilacInstances.exe`.
 2. Click **Set up** and accept the Windows admin prompt. Remote Desktop restarts, which takes up to a minute.
 3. Click **Open** on Instance 1. Sign in to whatever you need inside it (Roblox needs to be installed and signed in separately in every instance).
-4. **+ Add instance** for more (up to 16). Pick a desktop size per instance from the dropdown.
+4. **New instance** for more (up to 16). Pick a desktop size per instance from the dropdown on its card.
 
-Keep an instance's window open (not minimized) while something inside it needs to draw on screen. Closing the window leaves the instance running; **Sign out** ends it.
+Keep an instance's window open (not minimized) while something inside it needs to draw on screen. Closing the window leaves the instance running; **Sign out** (in the card's **⋯** menu) ends it.
 
-After a big Windows update, click **Repair**. If something is off, click **Copy diagnostics** and paste it to whoever is helping you (a person or an AI agent).
+After a big Windows update, click **Repair** (a warning banner offers it when needed; it is also in the status menu at the top right of the window). If something is off, open that status menu, click **Copy diagnostics** and paste it to whoever is helping you (a person or an AI agent).
+
+The app follows Windows' light or dark app mode.
 
 ### Won't set up?
 

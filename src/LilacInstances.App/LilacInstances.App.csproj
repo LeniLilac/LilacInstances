@@ -5,7 +5,11 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>LilacInstances</AssemblyName>
     <RootNamespace>LilacInstances.App</RootNamespace>
+    <ApplicationIcon>Assets\lilac.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\lilac.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\LilacInstances.Windows\LilacInstances.Windows.csproj" />
     <!-- The app launches these helpers from its own folder, so build them alongside it. -->
