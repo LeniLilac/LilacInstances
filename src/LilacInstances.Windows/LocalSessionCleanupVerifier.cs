@@ -21,6 +21,7 @@ public sealed class LocalSessionCleanupVerifier(
             if (credentials.ExistsSecret(paths.SecretCredentialTargetFor(profile)))
                 unresolved.Add($"Credential remains: {paths.SecretCredentialTargetFor(profile)}");
         }
+        if (Directory.Exists(paths.ControlRoot)) unresolved.Add($"Control helper remains: {paths.ControlRoot}");
         if (firewall.RulesExist()) unresolved.Add("One or more LilacInstances firewall rules remain.");
         unresolved.AddRange(RegistryStateJournal.FindRestoreMismatches(manifest.OriginalSystemState));
         unresolved.AddRange(rdpCertificates.FindRestoreMismatches(manifest.OriginalSystemState));

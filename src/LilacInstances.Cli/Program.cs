@@ -39,6 +39,11 @@ internal static class Program
           open <instance-id>          Open the instance in mstsc
           size <instance-id> <W>x<H>  Set the viewport desktop size (e.g. 1920x1080)
 
+        Agent control (lets AI agents see and use an instance; your own mouse and screen are untouched):
+          mcp                         MCP server on stdin/stdout, for Claude, Codex and other MCP clients
+          control <instance-id> on    Let agents control this instance (off by default)
+          control <instance-id> off   Stop them, including anything they are doing right now
+
         Exit codes: 0 ok, 1 failed (doctor: at least one FAIL check), 2 usage error, 3 UAC declined.
         """;
 
@@ -87,6 +92,17 @@ internal static class Program
                         _ = await FindAsync(client, id).ConfigureAwait(false);
                         await InstanceManagerClient.SetDisplaySizeAsync(id, new InstanceDisplaySize(width, height)).ConfigureAwait(false);
                         return Print(json, new { id, width, height }, _ => $"{id} will open at {width} x {height}.");
+                    }
+                case "mcp":
+                    await McpHost.RunAsync(client).ConfigureAwait(false);
+                    return 0;
+                case "control":
+                    {
+                        string id = Require(args, 1);
+                        bool allow = Require(args, 2) switch { "on" => true, "off" => false, _ => throw new UsageException("Use 'control <instance-id> on' or 'off'.") };
+                        _ = await FindAsync(client, id).ConfigureAwait(false);
+                        await client.SetAgentControlAsync(id, allow).ConfigureAwait(false);
+                        return Print(json, new { id, agent_control = allow }, _ => $"Agent control is {(allow ? "on" : "off")} for {id}.");
                     }
                 case "setup": return Helper(json, await client.InstallAsync().ConfigureAwait(false));
                 case "repair": return Helper(json, await client.RepairAsync().ConfigureAwait(false));
@@ -172,7 +188,7 @@ internal static class Program
         lines.Add(string.Empty);
         if (snapshot.Profiles.Count == 0) lines.Add("No instances.");
         foreach (InstanceProfileStatus entry in snapshot.Profiles)
-            lines.Add($"{entry.Profile.Id,-12} {entry.Profile.AccountName,-17} {entry.Profile.LoopbackAddress,-11} {entry.Session.State,-13} {entry.DisplaySize}");
+            lines.Add($"{entry.Profile.Id,-12} {entry.Profile.AccountName,-17} {entry.Profile.LoopbackAddress,-11} {entry.Session.State,-13} {entry.DisplaySize,-11} {(entry.AgentControl ? "agent control on" : "")}".TrimEnd());
         return string.Join(Environment.NewLine, lines);
     }
 

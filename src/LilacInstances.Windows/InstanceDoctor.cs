@@ -138,6 +138,7 @@ public sealed class InstanceDoctor(LocalSessionPaths paths)
         ["payload_bundled"] = paths.SourcePayloadRoot,
         ["payload_installed"] = paths.InstalledPayloadRoot,
         ["termwrap_loaded_by_termservice"] = paths.TermWrapPath,
+        ["control_helper"] = paths.ControlRoot,
         ["user_settings"] = LocalSessionPaths.UserSettingsPath,
         ["rdp_files"] = LocalSessionPaths.RdpRoot,
     };

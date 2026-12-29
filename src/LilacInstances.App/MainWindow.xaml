@@ -183,6 +183,10 @@
                 ToolTip="Closes everything running inside it" ToolTipService.Placement="Right">
         <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xF3B1;" FontSize="12.5" /></MenuItem.Icon>
       </MenuItem>
+      <MenuItem Header="{Binding AgentControlAction}" Click="AgentControl_Click" Tag="{Binding}"
+                ToolTip="Lets AI agents on this PC see and use this instance's desktop" ToolTipService.Placement="Right">
+        <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE99A;" FontSize="12.5" /></MenuItem.Icon>
+      </MenuItem>
       <Separator />
       <MenuItem Header="Remove instance…" Click="Remove_Click" Tag="{Binding Id}" Foreground="{DynamicResource Danger}">
         <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="12.5" /></MenuItem.Icon>
@@ -256,14 +260,23 @@
                     <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="15" Foreground="{DynamicResource VeilIcon}" HorizontalAlignment="Center" />
                   </Border>
                 </Border>
-                <!-- State pill -->
-                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9" CornerRadius="10" Padding="8,3,10,4"
-                        Background="#A6111114" BorderBrush="#1FFFFFFF" BorderThickness="1" ToolTip="{Binding StateHint}">
-                  <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding StateText}" Foreground="#F2FFFFFF" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" />
-                  </StackPanel>
-                </Border>
+                <!-- State pill, plus a second one while agents may control this instance -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9">
+                  <Border CornerRadius="10" Padding="8,3,10,4" Background="#A6111114" BorderBrush="#1FFFFFFF" BorderThickness="1" ToolTip="{Binding StateHint}">
+                    <StackPanel Orientation="Horizontal">
+                      <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding StateText}" Foreground="#F2FFFFFF" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                  <Border CornerRadius="10" Padding="8,3,10,4" Margin="5,0,0,0" Background="#A6111114" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                          ToolTip="AI agents on this PC can see and use this instance's desktop. Turn it off in the ⋯ menu."
+                          Visibility="{Binding AgentControl, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Icon}" Text="&#xE99A;" Foreground="#F2FFFFFF" FontSize="11" VerticalAlignment="Center" />
+                      <TextBlock Text="Agents" Foreground="#F2FFFFFF" FontSize="11" FontWeight="SemiBold" Margin="5,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
                 <TextBlock x:Name="SlotNumber" Text="{Binding Slot}" Style="{StaticResource Display}" FontSize="22" Foreground="#EBFFFFFF"
                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,12,0" />
               </Grid>

@@ -7,6 +7,11 @@
     <ProjectReference Include="..\LilacInstances.Core\LilacInstances.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Embedded so every front end carries it; InstanceControlLauncher copies it out when it's needed. -->
+    <ProjectReference Include="..\LilacInstances.Control\LilacInstances.Control.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishDir" OutputItemType="EmbeddedResource" LogicalName="LilacInstances.Control.exe" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
   <ItemGroup>

@@ -7,7 +7,8 @@ namespace LilacInstances.Windows;
 public sealed record InstanceProfileStatus(
     LocalInstanceProfile Profile,
     InstanceSessionObservation Session,
-    InstanceDisplaySize DisplaySize);
+    InstanceDisplaySize DisplaySize,
+    bool AgentControl);
 
 public sealed record InstanceManagerSnapshot(
     LocalSessionStatus Status,
@@ -35,6 +36,9 @@ public sealed record InstanceDisplaySize(int Width, int Height)
 public sealed record InstanceUserSettings
 {
     public Dictionary<string, InstanceDisplaySize> DisplaySizes { get; init; } = new(StringComparer.Ordinal);
+
+    /// <summary>Instances whose screen agents may see and control. Off unless the owner turns it on.</summary>
+    public HashSet<string> AgentControl { get; init; } = new(StringComparer.Ordinal);
 
     public InstanceDisplaySize SizeFor(string profileId) =>
         DisplaySizes.TryGetValue(profileId, out InstanceDisplaySize? size) && size.IsValid ? size : InstanceDisplaySize.Default;
@@ -105,14 +109,15 @@ public sealed class InstanceManagerClient(LocalSessionPaths paths)
             profiles.Select(profile => new InstanceProfileStatus(
                 profile,
                 InstanceSessionManager.Inspect(profile.AccountName),
-                settings.SizeFor(profile.Id))).ToArray());
+                settings.SizeFor(profile.Id),
+                settings.AgentControl.Contains(profile.Id))).ToArray());
     }
 
     public Task<HelperResult> InstallAsync(CancellationToken cancellationToken = default) => RunHelperAsync(["install"], cancellationToken);
     public Task<HelperResult> RepairAsync(CancellationToken cancellationToken = default) => RunHelperAsync(["repair"], cancellationToken);
-    public Task<HelperResult> RemoveAllAsync(CancellationToken cancellationToken = default) => RunHelperAsync(["remove"], cancellationToken);
+    public Task<HelperResult> RemoveAllAsync(CancellationToken cancellationToken = default) => RemoveAndForgetAsync(["remove"], cancellationToken);
     public Task<HelperResult> AddAsync(CancellationToken cancellationToken = default) => RunHelperAsync(["add"], cancellationToken);
-    public Task<HelperResult> RemoveAsync(string profileId, CancellationToken cancellationToken = default) => RunHelperAsync(["remove-profile", profileId], cancellationToken);
+    public Task<HelperResult> RemoveAsync(string profileId, CancellationToken cancellationToken = default) => RemoveAndForgetAsync(["remove-profile", profileId], cancellationToken);
     public Task<HelperResult> SignOutAsync(string profileId, CancellationToken cancellationToken = default) => RunHelperAsync(["signout-profile", profileId], cancellationToken);
 
     public async Task OpenAsync(string profileId, CancellationToken cancellationToken = default)
@@ -125,6 +130,37 @@ public sealed class InstanceManagerClient(LocalSessionPaths paths)
         RefreshRdpCredential(entry.Profile);
         _ = Process.Start(new ProcessStartInfo("mstsc.exe", $"\"{WriteRdpProfile(entry.Profile, entry.DisplaySize)}\"") { UseShellExecute = true })
             ?? throw new InvalidOperationException("Windows did not start mstsc.");
+    }
+
+    /// <summary>Lets agents see and control one instance's screen, or stops them.</summary>
+    public async Task SetAgentControlAsync(string profileId, bool allowed, CancellationToken cancellationToken = default)
+    {
+        InstanceUserSettings settings = await InstanceUserSettings.LoadAsync(cancellationToken).ConfigureAwait(false);
+        if (allowed ? settings.AgentControl.Add(profileId) : settings.AgentControl.Remove(profileId))
+            await settings.SaveAsync(cancellationToken).ConfigureAwait(false);
+        if (allowed) return;
+        InstanceManagerSnapshot snapshot = await GetSnapshotAsync(probeHealth: false, cancellationToken).ConfigureAwait(false);
+        if (snapshot.Profiles.SingleOrDefault(item => item.Profile.Id == profileId) is { } entry)
+            await new InstanceControlLauncher(Paths).StopAsync(entry.Profile, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Runs steps from <see cref="ControlScript"/> inside an instance, without touching the owner's own desktop.</summary>
+    public async Task<ControlResponse> ControlAsync(string profileId, IReadOnlyList<string[]> steps, CancellationToken cancellationToken = default)
+    {
+        InstanceProfileStatus entry = await RequireAgentControlAsync(profileId, cancellationToken).ConfigureAwait(false);
+        if (entry.Session.State != InstanceSessionConnectionState.Active)
+            throw new InvalidOperationException($"{profileId} isn't open. Open its window first; Windows only draws an instance while its window is open.");
+        return await new InstanceControlLauncher(Paths).SendAsync(entry.Profile, steps, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The instance, or an error that tells an agent to ask the owner for permission.</summary>
+    public async Task<InstanceProfileStatus> RequireAgentControlAsync(string profileId, CancellationToken cancellationToken = default)
+    {
+        InstanceManagerSnapshot snapshot = await GetSnapshotAsync(probeHealth: false, cancellationToken).ConfigureAwait(false);
+        InstanceProfileStatus entry = snapshot.Profiles.SingleOrDefault(item => item.Profile.Id == profileId)
+            ?? throw new InvalidOperationException($"No instance named {profileId} is configured.");
+        return entry.AgentControl ? entry : throw new InvalidOperationException(
+            $"Agent control is off for {profileId}. Only the user can allow it, from the instance's menu in the Lilac Instances app.");
     }
 
     public static async Task SetDisplaySizeAsync(string profileId, InstanceDisplaySize size, CancellationToken cancellationToken = default)
@@ -200,6 +236,16 @@ public sealed class InstanceManagerClient(LocalSessionPaths paths)
         InstanceManagerSnapshot snapshot = await GetSnapshotAsync(probeHealth: false, cancellationToken).ConfigureAwait(false);
         string? log = LatestSetupLog(Paths);
         return new HelperResult(process.ExitCode, snapshot, log == previousLog ? null : log);
+    }
+
+    /// <summary>A later instance reusing the same id must not inherit permission for agents to control it.</summary>
+    private async Task<HelperResult> RemoveAndForgetAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
+    {
+        HelperResult result = await RunHelperAsync(arguments, cancellationToken).ConfigureAwait(false);
+        InstanceUserSettings settings = await InstanceUserSettings.LoadAsync(cancellationToken).ConfigureAwait(false);
+        if (settings.AgentControl.RemoveWhere(id => result.Snapshot.Profiles.All(item => item.Profile.Id != id)) > 0)
+            await settings.SaveAsync(cancellationToken).ConfigureAwait(false);
+        return result;
     }
 
     public static string? LatestSetupLog(LocalSessionPaths paths)

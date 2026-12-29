@@ -27,6 +27,9 @@ public sealed record LocalSessionPaths(
     public string StatusPath => Path.Combine(ProgramDataRoot, "status.json");
     public string CompatibilityCachePath => Path.Combine(SessionRoot, "compatibility-cache.json");
 
+    /// <summary>Copies of the agent-control helper that instance accounts can run but not change.</summary>
+    public string ControlRoot => Path.Combine(ProgramDataRoot, "Control");
+
     /// <summary>Per-user (owner) app settings and generated .rdp files.</summary>
     public static string UserRoot => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductName);

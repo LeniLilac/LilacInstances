@@ -28,6 +28,15 @@ Click **Repair**. It rewrites each instance's password and both saved credential
 
 Windows stops drawing a session whose window is minimized. Keep the viewport window open (it can be small or behind other windows). Smart sizing is on, so resizing the window scales the desktop.
 
+## Agent control fails, or its screenshots are black or frozen
+
+- "isn't open": click **Open** on the instance. Windows only draws an instance, and only accepts input for it, while its window is connected. Keep the window un-minimized; behind other windows is fine.
+- "Windows refused the input": an admin (UAC) window is in front inside the instance. Close it by hand.
+- "The pointer won't stay where it is put": a game has locked the mouse. Use `look` or `moverel`, or turn its mouse lock off.
+- "was not created by Lilac Instances": something else made `%ProgramData%\LilacInstances\Control`. Check what is in it, delete the folder and try again.
+- The agent doesn't list the tools: run `lilac-instances.exe status` to check the path you registered, then restart the agent.
+- Anything else: stop and allow agent control again in the instance's menu; that restarts the helper.
+
 ## Instances stopped connecting after a Windows update
 
 Windows may have replaced `termsrv.dll`. Click **Repair**; it re-probes TermWrap against the new file. If `compatibility` fails in `doctor`, TermWrap 0.6 can't patch that build yet. **Remove all** restores normal Windows until a newer TermWrap is bundled.

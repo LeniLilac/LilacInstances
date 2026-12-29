@@ -312,6 +312,7 @@ public sealed class LocalSessionProvisioner(LocalSessionPaths paths, SetupLog? l
         List<string> failures = [];
         foreach (LocalInstanceProfile profile in manifest.InstanceProfiles)
             Attempt(failures, $"{profile.DisplayName} removal", () => profileProvisioner.Remove(profile));
+        Attempt(failures, "control helper removal", () => { if (Directory.Exists(paths.ControlRoot)) Directory.Delete(paths.ControlRoot, recursive: true); });
         await AttemptAsync(failures, "firewall removal", () => firewall.RemoveAsync(cancellationToken)).ConfigureAwait(false);
 
         IReadOnlyList<string> registryMismatches;

@@ -8,4 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\LilacInstances.Windows\LilacInstances.Windows.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" />
+  </ItemGroup>
 </Project>

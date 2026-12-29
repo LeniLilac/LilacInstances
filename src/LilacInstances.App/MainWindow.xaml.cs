@@ -373,6 +373,27 @@ public partial class MainWindow : Window
         await RunAsync($"Sign out {id}", () => client.SignOutAsync(id));
     }
 
+    private async void AgentControl_Click(object sender, RoutedEventArgs e)
+    {
+        var tile = (InstanceTile)((FrameworkElement)sender).Tag;
+        bool allow = !tile.AgentControl;
+        if (allow && await ShowDialogAsync($"Let agents control {tile.Title}?",
+                "AI agents and scripts running under your Windows account will be able to see this instance's screen, use its mouse and keyboard, " +
+                "and start programs in it, including anything signed in there. Your own desktop, mouse and keyboard aren't affected.\n\n" +
+                "You can stop it from this menu at any time.",
+                "Allow", DialogTone.Accent, "\uE99A") != DialogChoice.Confirm) return;
+        try
+        {
+            if (!IsPreview) await Task.Run(() => client.SetAgentControlAsync(tile.Id, allow));
+            ShowToast(allow ? $"Agents can control {tile.Title} while its window is open." : $"Agent control stopped for {tile.Title}.");
+        }
+        catch (Exception error)
+        {
+            ShowToast($"Could not change agent control: {error.Message}", "Danger", 9);
+        }
+        await RefreshAsync();
+    }
+
     private async void Open_Click(object sender, RoutedEventArgs e)
     {
         string id = (string)((FrameworkElement)sender).Tag;
@@ -701,7 +722,8 @@ public partial class MainWindow : Window
                     LoopbackAddress = $"127.0.0.{slot + 1}",
                 },
                 new InstanceSessionObservation(states[(slot - 1) % 3], slot % 3 == 0 ? null : slot + 1),
-                slot == 2 ? new InstanceDisplaySize(1600, 900) : InstanceDisplaySize.Default)).ToArray());
+                slot == 2 ? new InstanceDisplaySize(1600, 900) : InstanceDisplaySize.Default,
+                AgentControl: slot == 2)).ToArray());
     }
 
     private static async Task<HelperResult> PreviewAction()

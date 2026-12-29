@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs inside the instance's own session as the instance account. .NET Framework 4.8 ships with Windows,
+       so this stays one small exe that LilacInstances.Windows embeds and copies where that account can read it. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\LilacInstances.Core\ControlProtocol.cs" Link="ControlProtocol.cs" />
+  </ItemGroup>
+</Project>

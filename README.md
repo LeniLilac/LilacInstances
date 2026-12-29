@@ -42,6 +42,36 @@ Setup refuses to touch a PC where Remote Desktop is already enabled, uses a cust
 
 Run `lilac-instances.exe help` for all commands.
 
+## Let an AI agent use an instance
+
+Agents such as Claude and Codex can see an instance's screen and use its mouse and keyboard, while your own desktop, mouse and keyboard stay yours.
+
+1. In the instance card's **⋯** menu, choose **Allow agent control…**. It is off for every instance until you do, and the card shows an **Agents** badge while it is on.
+2. Add the MCP server to your agent, with the path where you unzipped Lilac Instances, then restart the agent.
+
+Claude Code:
+
+```powershell
+claude mcp add --scope user lilac-instances -- "C:\LilacInstances\lilac-instances.exe" mcp
+```
+
+Codex:
+
+```powershell
+codex mcp add lilac-instances -- "C:\LilacInstances\lilac-instances.exe" mcp
+```
+
+Any other MCP client works too: it is a stdio server, command `lilac-instances.exe`, argument `mcp`.
+
+| Tool | What it does |
+| --- | --- |
+| `list_instances` | Which instances exist, are open, and allow agents |
+| `open_instance` | Opens an instance's window |
+| `screenshot` | The instance's screen, optionally with a coordinate grid or an enlarged region |
+| `act` | Runs a list of steps in one call: clicks, drags, scrolling, held keys, typing, pasting, camera turns, starting and focusing programs, waiting for the picture to settle or change, screenshots and bursts |
+
+An agent can use anything signed in inside that instance, so only allow it where that's fine. Keep the instance's window open and not minimized; it can sit behind other windows. **Stop agent control** in the same menu ends whatever an agent is doing there right away.
+
 ## Build
 
 Needs the .NET 10 SDK on Windows x64.
@@ -67,6 +97,7 @@ dotnet test LilacInstances.slnx
 | `src/LilacInstances.App` | WPF window (`LilacInstances.exe`) |
 | `src/LilacInstances.Cli` | `lilac-instances.exe` |
 | `src/LilacInstances.Setup` | `LilacInstances.Setup.exe`, the only part that runs as admin |
+| `src/LilacInstances.Control` | Small helper that runs inside an instance for agent control |
 | `src/LilacInstances.Windows` | Accounts, credentials, TermService, firewall, certificates, doctor |
 | `src/LilacInstances.Core` | Plain data contracts and validation |
 | `third_party/termwrap/v0.6` | Pinned TermWrap + Zydis binaries (MIT), verified by hash |

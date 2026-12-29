@@ -50,6 +50,8 @@ public sealed class InstanceTile : INotifyPropertyChanged
     public bool CanOpen { get; }
     public bool IsSignedIn => entry.Session.State is InstanceSessionConnectionState.Active or InstanceSessionConnectionState.Disconnected;
     public bool IsSignedOut => !IsSignedIn;
+    public bool AgentControl => entry.AgentControl;
+    public string AgentControlAction => AgentControl ? "Stop agent control" : "Allow agent control…";
     public Brush Wallpaper { get; }
     public IReadOnlyList<InstanceDisplaySize> SizeOptions { get; }
 
