@@ -1,21 +1,23 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="112" alt="">
+<img src="docs/images/icon.png" width="112" alt="Lilac Instances icon">
 
 # Lilac Instances
 
-**Run several separate Windows desktops on one PC, side by side.**
+### Run multiple Windows desktops on one PC at the same time
 
 [**Download for Windows**](https://github.com/LeniLilac/LilacInstances/releases/latest/download/LilacInstances-win-x64.zip) · [All releases](https://github.com/LeniLilac/LilacInstances/releases) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/instances-dark.png">
-  <img src="docs/images/instances-light.png" width="840" alt="The Instances page: three instances with their desktop size and an Open button. Instance 2 is expanded to show agent control, its Windows account, Sign out and Remove.">
+  <img src="docs/images/instances-light.png" width="840" alt="Lilac Instances running multiple Windows desktops on one PC: three instances with their desktop size and an Open button. Instance 2 is expanded to show agent control, its Windows account, Sign out and Remove.">
 </picture>
 
 </div>
 
-Each **instance** is its own Windows account with its own desktop, apps, logins and settings. It opens in a normal Remote Desktop window that only connects to this PC. That makes it handy for running several Roblox accounts, or anything else that wants one copy per user.
+Lilac Instances is a free Windows 11 app that runs several Windows accounts at once, side by side. Each **instance** is its own account with its own desktop, apps, logins and settings, and opens in a normal Remote Desktop (RDP) window that only connects to this PC. No virtual machines and no second computer.
+
+Use it to run multiple Roblox accounts at the same time, to open any app that only allows one copy per user, or to give an AI agent a desktop of its own.
 
 - **Up to 16 instances**, each with its own desktop size.
 - **No passwords to type.** They are random, kept in your Credential Manager and filled in for you.
@@ -25,7 +27,7 @@ Each **instance** is its own Windows account with its own desktop, apps, logins 
 
 Made for personal use with friends. No warranty, use at your own risk.
 
-## Get started
+## Download and set up
 
 You need 64-bit Windows 11. Windows 10 (version 2004 or later) may work too, but the app is made for Windows 11.
 
@@ -119,6 +121,24 @@ Any other MCP client works too: it is a stdio server, command `lilac-instances.e
 ```
 
 Run `lilac-instances.exe help` for all commands.
+
+## FAQ
+
+### Can I run multiple Roblox accounts at the same time?
+
+Yes, one per instance. Install Roblox and sign in once inside each instance, then keep their windows open and not minimized.
+
+### Is this a virtual machine?
+
+No. Every instance is a normal Windows account on the Windows you already have, signed in at the same time as yours. There is no second Windows to install, and all instances share your PC's processor, memory and graphics card.
+
+### Can other people connect to my PC through it?
+
+Not over the network. Firewall rules block the Remote Desktop port for everything except this PC.
+
+### How do I uninstall it?
+
+Click **Remove all** on the **System** page, then delete the app's folder. Removing deletes the instance accounts with everything saved in them, and restores your original Remote Desktop settings.
 
 ## Build it yourself
 
