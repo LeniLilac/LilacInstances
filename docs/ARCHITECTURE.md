@@ -4,8 +4,8 @@
 
 | Executable | Runs as | Job |
 | --- | --- | --- |
-| `LilacInstances.exe` | the owner, normal | Window: status, buttons, opens `mstsc` |
-| `lilac-instances.exe` | the owner, normal | Same features as a CLI, plus `doctor`/`logs`/`paths` |
+| `LilacInstances.exe` | the owner, normal | Window: instances, system health and repair, agent control; opens `mstsc` |
+| `lilac-instances.exe` | the owner, normal | Same features as a CLI, plus `doctor`/`logs`/`paths` and the MCP server |
 | `LilacInstances.Setup.exe` | admin (UAC, `requireAdministrator` manifest) | The only thing that changes Windows |
 | `LilacInstances.Control.exe` | the instance account, inside its session | Screenshots and input for agent control; only runs while used |
 

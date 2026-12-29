@@ -1,65 +1,89 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="">
+
 # Lilac Instances
 
-Run several separate Windows desktops on one PC. Each **instance** is its own standard Windows account with its own desktop, apps, logins and settings, opened in a normal Remote Desktop window that only connects to this PC. Handy for running multiple Roblox accounts (or anything else that wants one copy per user) side by side.
+**Run several separate Windows desktops on one PC, side by side.**
+
+[**Download for Windows**](https://github.com/LeniLilac/LilacInstances/releases/latest/download/LilacInstances-win-x64.zip) · [All releases](https://github.com/LeniLilac/LilacInstances/releases) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/instances-dark.png">
+  <img src="docs/images/instances-light.png" width="840" alt="The Instances page: three instances with their desktop size and an Open button. Instance 2 is expanded to show agent control, its Windows account, Sign out and Remove.">
+</picture>
+
+</div>
+
+Each **instance** is its own Windows account with its own desktop, apps, logins and settings. It opens in a normal Remote Desktop window that only connects to this PC. That makes it handy for running several Roblox accounts, or anything else that wants one copy per user.
+
+- **Up to 16 instances**, each with its own desktop size.
+- **No passwords to type.** They are random, kept in your Credential Manager and filled in for you.
+- **Local only.** Firewall rules block everything except this PC.
+- **AI agents can use an instance** without touching your own mouse, keyboard or screen, if you allow it.
+- **Fully reversible.** One button deletes the accounts and puts your Remote Desktop settings back.
 
 Made for personal use with friends. No warranty, use at your own risk.
 
-## How it works
+## Get started
 
-- **Set up** turns on Windows' Remote Desktop listener on port `33991` and wraps it with [TermWrap](https://github.com/llccd/TermWrap) so several desktops can be signed in at the same time (normal Windows Pro/Home only allows one).
-- Firewall rules block that port for everything except connections from this PC, so nothing is exposed to your network.
-- Each instance gets a Windows account (`LilacInstance1`, `LilacInstance2`, …) and its own loopback address (`127.0.0.2`, `127.0.0.3`, …). The password is random and stored in your Credential Manager, so **Open** signs in without asking.
-- **Remove all** deletes the instance accounts and restores every Windows setting it changed from a journal saved before setup.
+You need 64-bit Windows 11. Windows 10 (version 2004 or later) may work too, but the app is made for Windows 11.
 
-## Use it
-
-1. Download the zip from Releases (or build it, below), unzip anywhere, run `LilacInstances.exe`.
+1. [Download the zip](https://github.com/LeniLilac/LilacInstances/releases/latest/download/LilacInstances-win-x64.zip), unzip it anywhere and run `LilacInstances.exe`. The app isn't code-signed, so Windows may warn you the first time: choose **More info**, then **Run anyway**.
 2. Click **Set up** and accept the Windows admin prompt. Remote Desktop restarts, which takes up to a minute.
-3. Click **Open** on Instance 1. Sign in to whatever you need inside it (Roblox needs to be installed and signed in separately in every instance).
-4. **New instance** for more (up to 16). Pick a desktop size per instance from the list next to **Open**.
+3. Click **Open** on Instance 1 and sign in to whatever you need inside it. Every instance starts empty, so Roblox, for example, has to be installed and signed in separately in each one.
+4. Click **New instance** for more, and pick a desktop size from the list next to **Open**.
 
-Keep an instance's window open (not minimized) while something inside it needs to draw on screen. Closing the window leaves the instance running; **Sign out** ends it (click the instance's card to expand it; **Remove** is there too).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup-dark.png">
+  <img src="docs/images/setup-light.png" width="840" alt="The first-run page, listing what setup changes before you click Set up.">
+</picture>
 
-After a big Windows update, click **Repair** (a warning at the top of the window offers it when needed; it is also on the **System** page). If something is off, open **System**, copy the **Diagnostics** and paste them to whoever is helping you (a person or an AI agent).
+> [!IMPORTANT]
+> Don't minimize an instance's window while something inside needs to keep drawing. Windows stops drawing minimized desktops. Leaving it behind other windows is fine.
 
-The app follows Windows' light or dark mode and accent colour.
+Closing an instance's window leaves it running, and **Open** brings it back. To end it, click its card to expand it and choose **Sign out**. **Remove** is there too, and deletes the account and its files.
 
 ### Won't set up?
 
-Setup refuses to touch a PC where Remote Desktop is already enabled, uses a custom port, or another RDP wrapper (RDP Wrapper, TermWrap from somewhere else, …) is installed. Turn those off first. See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+Setup refuses to touch a PC where Remote Desktop is already on, uses a custom port, or has another RDP wrapper installed (RDP Wrapper, TermWrap from somewhere else, …). Turn those off first. [Troubleshooting](docs/TROUBLESHOOTING.md) has the details.
 
-## Command line
+## When something breaks
 
-`lilac-instances.exe` sits next to the app and does everything the window does, with `--json` output for scripts and agents:
+A big Windows update can stop instances from opening. The app then shows a warning with a **Repair** button at the top of the window.
 
-```powershell
-.\lilac-instances.exe doctor
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/system-dark.png">
+  <img src="docs/images/system-light.png" width="840" alt="The System page: status, network access and Windows version, then Repair, Diagnostics and Logs.">
+</picture>
 
-```powershell
-.\lilac-instances.exe status --json
-```
-
-Run `lilac-instances.exe help` for all commands.
+Everything for fixing problems is on the **System** page. If Repair doesn't help, copy the **Diagnostics** and paste them to whoever is helping you, a person or an AI agent.
 
 ## Let an AI agent use an instance
 
-Agents such as Claude and Codex can see an instance's screen and use its mouse and keyboard, while your own desktop, mouse and keyboard stay yours.
+Agents such as Claude and Codex can see an instance's screen and use its mouse and keyboard, while your own desktop stays yours.
 
-1. On the app's **Agent control** page, turn on the instance. It is off for every instance until you do, and its card says **agents allowed** while it is on.
-2. Add the MCP server to your agent, then restart the agent. The **Agent control** page has these commands with your own path filled in, ready to copy.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agents-dark.png">
+  <img src="docs/images/agents-light.png" width="840" alt="The Agent control page: a switch for each instance, and the setup commands for Claude Code and Codex.">
+</picture>
 
-Claude Code:
+1. On the **Agent control** page, turn on the instance. It is off for every instance until you do.
+2. On the same page, copy the command for your agent and run it in a terminal. It already has your own path in it, and looks like this:
 
-```powershell
-claude mcp add --scope user lilac-instances -- "C:\LilacInstances\lilac-instances.exe" mcp
-```
+   Claude Code:
 
-Codex:
+   ```powershell
+   claude mcp add --scope user lilac-instances -- "C:\LilacInstances\lilac-instances.exe" mcp
+   ```
 
-```powershell
-codex mcp add lilac-instances -- "C:\LilacInstances\lilac-instances.exe" mcp
-```
+   Codex:
+
+   ```powershell
+   codex mcp add lilac-instances -- "C:\LilacInstances\lilac-instances.exe" mcp
+   ```
+
+3. Restart the agent.
 
 Any other MCP client works too: it is a stdio server, command `lilac-instances.exe`, argument `mcp`.
 
@@ -70,11 +94,35 @@ Any other MCP client works too: it is a stdio server, command `lilac-instances.e
 | `screenshot` | The instance's screen, optionally with a coordinate grid or an enlarged region |
 | `act` | Runs a list of steps in one call: clicks, drags, scrolling, held keys, typing, pasting, camera turns, starting and focusing programs, waiting for the picture to settle or change, screenshots and bursts |
 
-An agent can use anything signed in inside that instance, so only allow it where that's fine. Keep the instance's window open and not minimized; it can sit behind other windows. Turning the switch off ends whatever an agent is doing there right away.
+> [!WARNING]
+> An agent can use anything signed in inside that instance, so only allow it where that's fine. Turning the switch off ends whatever an agent is doing there right away.
 
-## Build
+## How it works
 
-Needs the .NET 10 SDK on Windows x64.
+- **Set up** turns on Windows' Remote Desktop listener on port `33991` and wraps it with [TermWrap](https://github.com/llccd/TermWrap), so several desktops can be signed in at the same time. Windows normally allows one.
+- Firewall rules block that port for everything except connections from this PC, so nothing is exposed to your network.
+- Each instance gets a standard Windows account (`LilacInstance1`, `LilacInstance2`, …) and its own loopback address (`127.0.0.2`, `127.0.0.3`, …).
+- **Remove all** deletes the instance accounts and restores every Windows setting from a journal saved before setup changed anything.
+
+[Architecture](docs/ARCHITECTURE.md) explains all of it, including every setting that setup changes.
+
+## Command line
+
+`lilac-instances.exe` sits next to the app and does everything the window does, with `--json` output for scripts and agents:
+
+```powershell
+.\lilac-instances.exe status
+```
+
+```powershell
+.\lilac-instances.exe doctor
+```
+
+Run `lilac-instances.exe help` for all commands.
+
+## Build it yourself
+
+Needs the .NET 10 SDK on 64-bit Windows.
 
 ```powershell
 dotnet build LilacInstances.slnx
@@ -88,20 +136,18 @@ dotnet test LilacInstances.slnx
 .\scripts\Publish.ps1
 ```
 
-`Publish.ps1` writes a self-contained `dist\LilacInstances` folder and `dist\LilacInstances-win-x64.zip` that runs without .NET installed.
-
-## Layout
+`Publish.ps1` writes a self-contained `dist\LilacInstances` folder and `dist\LilacInstances-win-x64.zip` that run without .NET installed.
 
 | Path | What |
 | --- | --- |
-| `src/LilacInstances.App` | WPF window (`LilacInstances.exe`) |
-| `src/LilacInstances.Cli` | `lilac-instances.exe` |
+| `src/LilacInstances.App` | The window (`LilacInstances.exe`, WPF) |
+| `src/LilacInstances.Cli` | The command line and MCP server (`lilac-instances.exe`) |
 | `src/LilacInstances.Setup` | `LilacInstances.Setup.exe`, the only part that runs as admin |
 | `src/LilacInstances.Control` | Small helper that runs inside an instance for agent control |
 | `src/LilacInstances.Windows` | Accounts, credentials, TermService, firewall, certificates, doctor |
 | `src/LilacInstances.Core` | Plain data contracts and validation |
 | `third_party/termwrap/v0.6` | Pinned TermWrap + Zydis binaries (MIT), verified by hash |
-| `docs/` | Architecture and troubleshooting |
+| `docs/` | Architecture, troubleshooting and the pictures above |
 | `AGENTS.md` | Instructions for coding agents working on or debugging this |
 
 Split out of the deprecated LilacMacro project.

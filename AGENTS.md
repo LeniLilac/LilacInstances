@@ -79,6 +79,8 @@ dotnet test LilacInstances.slnx
 - `Control` (net48, embedded in `Windows`) runs inside the instance. It shares `Core/ControlProtocol.cs` by file link; bump the version in the pipe name when the format changes. A new step goes in `ControlScript` (parsing and the `Reference` text agents read) and `StepRunner`. While testing helper changes, run `control <id> off` before rebuilding and `on` after, so the old copy stops.
 - Log through `SetupLog` in the helper. Never log passwords.
 - App UI: it should look like a Windows 11 settings app. `ThemeMode="System"` in `App.xaml` loads WPF's own Windows 11 styles, which follow light/dark mode, accent colour and high contrast. Use its theme brushes through `DynamicResource` and add no colours of your own; `Styles.xaml` only holds what WPF lacks (settings card, navigation item, toggle switch) and `InfoBar` is the message strip. Debug builds render fake state with `LILAC_UI_PREVIEW=1|absent|failed|degraded|many` (actions only pretend to run) and force a palette with `LILAC_UI_THEME=light|dark`.
+- The README's pictures are `docs/images/<page>-<light|dark>.png`: the real window in preview mode, 840 px wide. Retake both themes when a page changes visibly, and never use a real install for them.
+- To release, bump `VersionPrefix` in `Directory.Build.props`, push to `main`, then push a `v<version>` tag. `release.yml` tests, publishes and creates the GitHub release.
 - Tests can't exercise the real provisioning path (it needs admin and changes the machine). Keep logic testable as static/internal functions and cover those; `InternalsVisibleTo` is set for `LilacInstances.Tests`.
 - A real end-to-end check means running `setup`, `open`, `add`, `remove-all` on a disposable Windows VM or a PC the owner agrees to change.
 

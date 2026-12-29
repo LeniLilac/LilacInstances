@@ -37,7 +37,7 @@ public partial class MainWindow : Window
         InstanceList.ItemsSource = tiles;
         AgentList.ItemsSource = tiles;
         VersionText.Text = AppVersionLabel();
-        string cli = Path.Combine(AppContext.BaseDirectory, "lilac-instances.exe");
+        string cli = Path.Combine(IsPreview ? @"C:\LilacInstances" : AppContext.BaseDirectory, "lilac-instances.exe");
         ClaudeCommand.Text = $"claude mcp add --scope user lilac-instances -- \"{cli}\" mcp";
         CodexCommand.Text = $"codex mcp add lilac-instances -- \"{cli}\" mcp";
 
