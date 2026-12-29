@@ -6,7 +6,7 @@ First run this and read the `FAIL` lines:
 .\lilac-instances.exe doctor
 ```
 
-Or open the status menu at the top right of the app (the pill that says Ready, Needs attention, …), click **Copy diagnostics** and paste the result to whoever is helping.
+Or open the app's **System** page, click **Copy** next to **Diagnostics** and paste the result to whoever is helping.
 
 ## Setup says another RDP configuration owns this machine
 
@@ -35,7 +35,7 @@ Windows stops drawing a session whose window is minimized. Keep the viewport win
 - "The pointer won't stay where it is put": a game has locked the mouse. Use `look` or `moverel`, or turn its mouse lock off.
 - "was not created by Lilac Instances": something else made `%ProgramData%\LilacInstances\Control`. Check what is in it, delete the folder and try again.
 - The agent doesn't list the tools: run `lilac-instances.exe status` to check the path you registered, then restart the agent.
-- Anything else: stop and allow agent control again in the instance's menu; that restarts the helper.
+- Anything else: turn agent control off and on again on the **Agent control** page; that restarts the helper.
 
 ## Instances stopped connecting after a Windows update
 

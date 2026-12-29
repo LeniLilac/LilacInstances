@@ -160,7 +160,7 @@ public sealed class InstanceManagerClient(LocalSessionPaths paths)
         InstanceProfileStatus entry = snapshot.Profiles.SingleOrDefault(item => item.Profile.Id == profileId)
             ?? throw new InvalidOperationException($"No instance named {profileId} is configured.");
         return entry.AgentControl ? entry : throw new InvalidOperationException(
-            $"Agent control is off for {profileId}. Only the user can allow it, from the instance's menu in the Lilac Instances app.");
+            $"Agent control is off for {profileId}. Only the user can allow it, on the Agent control page of the Lilac Instances app.");
     }
 
     public static async Task SetDisplaySizeAsync(string profileId, InstanceDisplaySize size, CancellationToken cancellationToken = default)

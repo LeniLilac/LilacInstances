@@ -19,7 +19,7 @@ internal sealed class McpHost(InstanceManagerClient client)
         desktop-wide computer control for anything that happens in an instance.
 
         Start with list_instances. Agent control is off for each instance until the user allows it; if it is off, ask
-        them to turn it on in the instance's menu in the Lilac Instances app. Never turn it on or edit settings yourself
+        them to turn it on on the Agent control page of the Lilac Instances app. Never turn it on or edit settings yourself
         unless they ask for that.
 
         Work in short rounds: screenshot, then act with a few steps, then look at the final screenshot act returns.

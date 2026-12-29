@@ -16,13 +16,13 @@ Made for personal use with friends. No warranty, use at your own risk.
 1. Download the zip from Releases (or build it, below), unzip anywhere, run `LilacInstances.exe`.
 2. Click **Set up** and accept the Windows admin prompt. Remote Desktop restarts, which takes up to a minute.
 3. Click **Open** on Instance 1. Sign in to whatever you need inside it (Roblox needs to be installed and signed in separately in every instance).
-4. **New instance** for more (up to 16). Pick a desktop size per instance from the dropdown on its card.
+4. **New instance** for more (up to 16). Pick a desktop size per instance from the list next to **Open**.
 
-Keep an instance's window open (not minimized) while something inside it needs to draw on screen. Closing the window leaves the instance running; **Sign out** (in the card's **⋯** menu) ends it.
+Keep an instance's window open (not minimized) while something inside it needs to draw on screen. Closing the window leaves the instance running; **Sign out** ends it (click the instance's card to expand it; **Remove** is there too).
 
-After a big Windows update, click **Repair** (a warning banner offers it when needed; it is also in the status menu at the top right of the window). If something is off, open that status menu, click **Copy diagnostics** and paste it to whoever is helping you (a person or an AI agent).
+After a big Windows update, click **Repair** (a warning at the top of the window offers it when needed; it is also on the **System** page). If something is off, open **System**, copy the **Diagnostics** and paste them to whoever is helping you (a person or an AI agent).
 
-The app follows Windows' light or dark app mode.
+The app follows Windows' light or dark mode and accent colour.
 
 ### Won't set up?
 
@@ -46,8 +46,8 @@ Run `lilac-instances.exe help` for all commands.
 
 Agents such as Claude and Codex can see an instance's screen and use its mouse and keyboard, while your own desktop, mouse and keyboard stay yours.
 
-1. In the instance card's **⋯** menu, choose **Allow agent control…**. It is off for every instance until you do, and the card shows an **Agents** badge while it is on.
-2. Add the MCP server to your agent, with the path where you unzipped Lilac Instances, then restart the agent.
+1. On the app's **Agent control** page, turn on the instance. It is off for every instance until you do, and its card says **agents allowed** while it is on.
+2. Add the MCP server to your agent, then restart the agent. The **Agent control** page has these commands with your own path filled in, ready to copy.
 
 Claude Code:
 
@@ -70,7 +70,7 @@ Any other MCP client works too: it is a stdio server, command `lilac-instances.e
 | `screenshot` | The instance's screen, optionally with a coordinate grid or an enlarged region |
 | `act` | Runs a list of steps in one call: clicks, drags, scrolling, held keys, typing, pasting, camera turns, starting and focusing programs, waiting for the picture to settle or change, screenshots and bursts |
 
-An agent can use anything signed in inside that instance, so only allow it where that's fine. Keep the instance's window open and not minimized; it can sit behind other windows. **Stop agent control** in the same menu ends whatever an agent is doing there right away.
+An agent can use anything signed in inside that instance, so only allow it where that's fine. Keep the instance's window open and not minimized; it can sit behind other windows. Turning the switch off ends whatever an agent is doing there right away.
 
 ## Build
 
